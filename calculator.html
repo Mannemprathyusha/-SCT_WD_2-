@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #f4f4f9;
+            margin: 0;
+        }
+
+        .calculator {
+            width: 320px;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .display {
+            width: 100%;
+            height: 60px;
+            background-color: #222;
+            color: white;
+            font-size: 30px;
+            text-align: right;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            word-wrap: break-word;
+            overflow-x: auto;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .button {
+            padding: 20px;
+            font-size: 20px;
+            background-color: #f0f0f0;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .button:hover {
+            background-color: #ddd;
+        }
+
+        .button:active {
+            background-color: #ccc;
+        }
+
+        .button.operator {
+            background-color: #f4a261;
+            color: white;
+        }
+
+        .button.equals {
+            background-color: #2a9d8f;
+            color: white;
+        }
+
+        .button.clear {
+            background-color: #e63946;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculator">
+    <div class="display" id="display">0</div>
+    <div class="buttons">
+        <button class="button clear" id="clear">C</button>
+        <button class="button operator" id="divide">/</button>
+        <button class="button operator" id="multiply">*</button>
+        <button class="button operator" id="subtract">-</button>
+
+        <button class="button" id="seven">7</button>
+        <button class="button" id="eight">8</button>
+        <button class="button" id="nine">9</button>
+        <button class="button operator" id="add">+</button>
+
+        <button class="button" id="four">4</button>
+        <button class="button" id="five">5</button>
+        <button class="button" id="six">6</button>
+        <button class="button equals" id="equals">=</button>
+
+        <button class="button" id="one">1</button>
+        <button class="button" id="two">2</button>
+        <button class="button" id="three">3</button>
+        <button class="button" id="zero">0</button>
+
+        <button class="button" id="decimal">.</button>
+    </div>
+</div>
+
+<script>
+    // Variables
+    let display = document.getElementById("display");
+    let currentInput = "0"; // Tracks current input
+    let previousInput = null; // Stores previous input for operations
+    let operator = null; // Stores current operator
+    let isResultDisplayed = false; // Flag for result display
+
+    // Update display
+    function updateDisplay() {
+        display.textContent = currentInput;
+    }
+
+    // Handle number button press
+    function handleNumber(number) {
+        if (isResultDisplayed) {
+            currentInput = number;
+            isResultDisplayed = false;
+        } else {
+            currentInput = currentInput === "0" ? number : currentInput + number;
+        }
+        updateDisplay();
+    }
+
+    // Handle operator button press
+    function handleOperator(op) {
+        if (previousInput === null) {
+            previousInput = currentInput;
+            operator = op;
+            currentInput = "0";
+        } else {
+            calculateResult();
+            operator = op;
+            previousInput = currentInput;
+            currentInput = "0";
+        }
+    }
+
+    // Handle decimal button press
+    function handleDecimal() {
+        if (!currentInput.includes(".")) {
+            currentInput += ".";
+            updateDisplay();
+        }
+    }
+
+    // Handle clear button press
+    function handleClear() {
+        currentInput = "0";
+        previousInput = null;
+        operator = null;
+        updateDisplay();
+    }
+
+    // Calculate result based on operator
+    function calculateResult() {
+        let result;
+        let prev = parseFloat(previousInput);
+        let current = parseFloat(currentInput);
+
+        switch (operator) {
+            case "+":
+                result = prev + current;
+                break;
+            case "-":
+                result = prev - current;
+                break;
+            case "*":
+                result = prev * current;
+                break;
+            case "/":
+                if (current === 0) {
+                    result = "Error";
+                } else {
+                    result = prev / current;
+                }
+                break;
+            default:
+                return;
+        }
+
+        currentInput = result.toString();
+        previousInput = null;
+        operator = null;
+        isResultDisplayed = true;
+        updateDisplay();
+    }
+
+    // Event listeners for each button
+    document.getElementById("clear").addEventListener("click", handleClear);
+    document.getElementById("divide").addEventListener("click", () => handleOperator("/"));
+    document.getElementById("multiply").addEventListener("click", () => handleOperator("*"));
+    document.getElementById("subtract").addEventListener("click", () => handleOperator("-"));
+    document.getElementById("add").addEventListener("click", () => handleOperator("+"));
+    document.getElementById("equals").addEventListener("click", calculateResult);
+
+    document.getElementById("seven").addEventListener("click", () => handleNumber("7"));
+    document.getElementById("eight").addEventListener("click", () => handleNumber("8"));
+    document.getElementById("nine").addEventListener("click", () => handleNumber("9"));
+    document.getElementById("four").addEventListener("click", () => handleNumber("4"));
+    document.getElementById("five").addEventListener("click", () => handleNumber("5"));
+    document.getElementById("six").addEventListener("click", () => handleNumber("6"));
+    document.getElementById("one").addEventListener("click", () => handleNumber("1"));
+    document.getElementById("two").addEventListener("click", () => handleNumber("2"));
+    document.getElementById("three").addEventListener("click", () => handleNumber("3"));
+    document.getElementById("zero").addEventListener("click", () => handleNumber("0"));
+    document.getElementById("decimal").addEventListener("click", handleDecimal);
+
+    // Keyboard support for numbers and operators
+    document.addEventListener("keydown", (e) => {
+        if (e.key >= "0" && e.key <= "9") {
+            handleNumber(e.key);
+        } else if (e.key === "/") {
+            handleOperator("/");
+        } else if (e.key === "*") {
+            handleOperator("*");
+        } else if (e.key === "-") {
+            handleOperator("-");
+        } else if (e.key === "+") {
+            handleOperator("+");
+        } else if (e.key === "Enter") {
+            calculateResult();
+        } else if (e.key === "Backspace") {
+            handleClear();
+        } else if (e.key === ".") {
+            handleDecimal();
+        }
+    });
+</script>
+
+</body>
+</html>
